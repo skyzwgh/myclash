@@ -1,33 +1,39 @@
 /**
  * Duolingo Max 解锁 · 会员与经验(Loon 插件版,署名 your98k)
+ * Loon 适配:$argument 为对象时经 __loonArgStr 转 JSON 字符串,其余逻辑与上游一致。
  *
  * 上游:TAKAGIVEGETA/MyScripts · lingoDuo/lingoDuo-xaM-enhanced.js
- * 原为 Stash 原生版,转为 Loon 插件时改动:
- *   1. $argument 在 Loon 插件里是对象(插件参数直传),在 Stash 里是字符串;
- *      这里两种都认,对象直接用,字符串再 JSON.parse;
+ * 改动:
+ *   1. $argument 在 Stash 里是字符串,统一按字符串解析(上游同时兼容对象);
  *   2. 已存在 gold_subscription 时也刷新到期时间,避免旧记录过期后会员栏失效;
  *   3. /batch 响应里 responses[0] 带 etag 时上游直接放弃 —— 保留该判断,但改成
  *      「有 etag 且 body 缺失」才放弃,body 存在时照常改写;
  *   4. 改 body 后清理旧实体头(Content-Length / Content-Encoding / ETag)。
  */
 (function () {
-  function parseArgs() {
+  function __loonArgStr(v) {
     try {
-      if (typeof $argument === 'object' && $argument !== null) return $argument;
-      var raw = (typeof $argument === 'undefined' || $argument === null) ? '' : String($argument);
-      if (raw) return JSON.parse(raw) || {};
-    } catch (e) {}
-    return {};
+      if (typeof v === 'object' && v !== null) return JSON.stringify(v);
+      return (typeof v === 'undefined' || v === null) ? '' : String(v);
+    } catch (e) { return ''; }
   }
-  var _args = parseArgs();
-
   var cfg = { xp_boost: false, multiplier: 2, unlock_all: false };
-  cfg.xp_boost = (_args.xp_boost === true || _args.xp_boost === 'true' || _args.xp_boost === 1);
-  cfg.unlock_all = (_args.unlock_all === true || _args.unlock_all === 'true' || _args.unlock_all === 1);
-  var m = parseInt(_args.multiplier, 10);
-  if (!isNaN(m) && m > 0 && m <= 10) cfg.multiplier = m;
+  try {
+    var raw = (typeof $argument === 'undefined' || $argument === null) ? '' : __loonArgStr($argument);
+    if (raw) {
+      var a = JSON.parse(raw) || {};
+      cfg.xp_boost = (a.xp_boost === true || a.xp_boost === 'true' || a.xp_boost === 1);
+      cfg.unlock_all = (a.unlock_all === true || a.unlock_all === 'true' || a.unlock_all === 1);
+      var m = parseInt(a.multiplier, 10);
+      if (!isNaN(m) && m > 0 && m <= 10) cfg.multiplier = m;
+    }
+  } catch (e) { /* 参数坏了走默认 */ }
 
-  var DBG = (_args.debug === true || _args.debug === 'true' || _args.debug === 1);
+  var DBG = false;
+  try {
+    var rawD = (typeof $argument === 'undefined' || $argument === null) ? '' : __loonArgStr($argument);
+    if (rawD) { var ad = JSON.parse(rawD) || {}; DBG = (ad.debug === true || ad.debug === 'true' || ad.debug === 1); }
+  } catch (e) {}
   function log(m) { try { if (DBG) console.log('[duolingo] ' + m); } catch (e) {} }
 
   var body = ($response && typeof $response.body === 'string') ? $response.body : '';

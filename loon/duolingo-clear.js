@@ -1,28 +1,33 @@
 /**
  * Duolingo 关卡直接通关(Loon 插件版,署名 your98k)
+ * Loon 适配:$argument 为对象时经 __loonArgStr 转 JSON 字符串,其余逻辑与上游一致。
  * 上游:TAKAGIVEGETA/MyScripts · lingoDuo/lingoDuo-clear.js
- * 原为 Stash 原生版,转为 Loon 插件时改动:$argument 在 Loon 插件里是对象
- * (插件参数直传),在 Stash 里是字符串;这里两种都认,对象直接用,字符串再 JSON.parse。
  *
  * 清空挑战池即视为完成,但两类练习必须跳过:
  *   SIDE_QUEST_RAMP_UP_PRACTICE / MATCH_PRACTICE —— 清空后 App 会卡在加载。
  */
 (function () {
-  function parseArgs() {
+  function __loonArgStr(v) {
     try {
-      if (typeof $argument === 'object' && $argument !== null) return $argument;
-      var raw = (typeof $argument === 'undefined' || $argument === null) ? '' : String($argument);
-      if (raw) return JSON.parse(raw) || {};
-    } catch (e) {}
-    return {};
+      if (typeof v === 'object' && v !== null) return JSON.stringify(v);
+      return (typeof v === 'undefined' || v === null) ? '' : String(v);
+    } catch (e) { return ''; }
   }
-  var _args = parseArgs();
-
   var cfg = { on: false };
-  cfg.on = (_args.instant_clear === true || _args.instant_clear === 'true' || _args.instant_clear === 1);
+  try {
+    var raw = (typeof $argument === 'undefined' || $argument === null) ? '' : __loonArgStr($argument);
+    if (raw) {
+      var a = JSON.parse(raw) || {};
+      cfg.on = (a.instant_clear === true || a.instant_clear === 'true' || a.instant_clear === 1);
+    }
+  } catch (e) { /* 走默认 */ }
   if (!cfg.on) { $done({}); return; }
 
-  var DBG = (_args.debug === true || _args.debug === 'true' || _args.debug === 1);
+  var DBG = false;
+  try {
+    var rawD = (typeof $argument === 'undefined' || $argument === null) ? '' : __loonArgStr($argument);
+    if (rawD) { var ad = JSON.parse(rawD) || {}; DBG = (ad.debug === true || ad.debug === 'true' || ad.debug === 1); }
+  } catch (e) {}
   function log(m) { try { if (DBG) console.log('[duolingo] ' + m); } catch (e) {} }
 
   var body = ($response && typeof $response.body === 'string') ? $response.body : '';

@@ -1,30 +1,35 @@
 /**
  * Duolingo 限时挑战时长改写(Loon 插件版,署名 your98k)
+ * Loon 适配:$argument 为对象时经 __loonArgStr 转 JSON 字符串,其余逻辑与上游一致。
  * 上游:TAKAGIVEGETA/MyScripts · lingoDuo/lingoDuo-time-modifier.js
- * 原为 Stash 原生版,转为 Loon 插件时改动:$argument 在 Loon 插件里是对象
- * (插件参数直传),在 Stash 里是字符串;这里两种都认,对象直接用,字符串再 JSON.parse。
  */
 (function () {
-  function parseArgs() {
+  function __loonArgStr(v) {
     try {
-      if (typeof $argument === 'object' && $argument !== null) return $argument;
-      var raw = (typeof $argument === 'undefined' || $argument === null) ? '' : String($argument);
-      if (raw) return JSON.parse(raw) || {};
-    } catch (e) {}
-    return {};
+      if (typeof v === 'object' && v !== null) return JSON.stringify(v);
+      return (typeof v === 'undefined' || v === null) ? '' : String(v);
+    } catch (e) { return ''; }
   }
-  var _args = parseArgs();
-
   var cfg = { on: false, mins: 60, bad: false };
-  cfg.on = (_args.timer_switch === true || _args.timer_switch === 'true' || _args.timer_switch === 1);
-  if (Object.prototype.hasOwnProperty.call(_args, 'timer_mins')) {
-    var n = parseInt(_args.timer_mins, 10);
-    if (!isNaN(n) && n > 0) cfg.mins = n;
-    else cfg.bad = true;  // 显式填了非法值:放行,不拿默认值悄悄替用户改时长
-  }
+  try {
+    var raw = (typeof $argument === 'undefined' || $argument === null) ? '' : __loonArgStr($argument);
+    if (raw) {
+      var a = JSON.parse(raw) || {};
+      cfg.on = (a.timer_switch === true || a.timer_switch === 'true' || a.timer_switch === 1);
+      if (Object.prototype.hasOwnProperty.call(a, 'timer_mins')) {
+        var n = parseInt(a.timer_mins, 10);
+        if (!isNaN(n) && n > 0) cfg.mins = n;
+        else cfg.bad = true;  // 显式填了非法值:放行,不拿默认值悄悄替用户改时长
+      }
+    }
+  } catch (e) { /* 参数整串坏了走默认 */ }
   if (!cfg.on || cfg.bad) { $done({}); return; }
 
-  var DBG = (_args.debug === true || _args.debug === 'true' || _args.debug === 1);
+  var DBG = false;
+  try {
+    var rawD = (typeof $argument === 'undefined' || $argument === null) ? '' : __loonArgStr($argument);
+    if (rawD) { var ad = JSON.parse(rawD) || {}; DBG = (ad.debug === true || ad.debug === 'true' || ad.debug === 1); }
+  } catch (e) {}
   function log(m) { try { if (DBG) console.log('[duolingo] ' + m); } catch (e) {} }
 
   var body = ($response && typeof $response.body === 'string') ? $response.body : '';
