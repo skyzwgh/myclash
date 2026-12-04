@@ -1,0 +1,36 @@
+#!name = 多邻国解锁会员
+#!desc = 多邻国解锁会员(需 MitM):注入 gold 订阅,可开经验加倍、限时挑战时长、解锁关卡、直接通关。
+#!author = your98k
+#!homepage = https://github.com/your98k/Rule-Hub
+#!icon = https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/Duolingo.png
+#!system = iOS
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-01
+#!tag = 会员解锁
+#!type = normal
+
+[Argument]
+xp_boost = switch,false,tag=经验加倍,desc=练习时按选定倍数结算经验。
+multiplier = select,2,3,type=number,tag=经验倍数,desc=仅在「经验加倍」开启时生效；倍数只影响结算系数，不改服务端记录。
+timer_switch = switch,false,tag=限时挑战时间增强,desc=用下面的时长覆盖限时挑战。
+timer_mins = input,60,type=number,tag=限时挑战时长(分钟),desc=仅在上一项开启时生效。
+unlock_all = switch,false,tag=解锁全部关卡,desc=把当前课程里锁住的关卡改为可进入。
+instant_clear = switch,false,tag=直接通关,desc=清空挑战池即视为完成；两类特殊练习会自动跳过。
+debug = switch,false,tag=输出调试日志,desc=排查是否命中时打开，脚本日志里搜 [duolingo]。
+
+[Mitm]
+hostname = %APPEND% ios-api-*.duolingo.com, ios-api-*.duolingo.cn, api*.duolingo.com, api*.duolingo.cn, stories.duolingo.com, stories.duolingo.cn
+
+[Script]
+response if ${url} ~= /^https?:\/\/(?:ios-api-[a-z0-9-]+|api[0-9]+)\.duolingo\.c(?:n|om)\/2023-05-23\/(?:batch|users\/[^\/?#]+)(?:[?#]|$)/ then script("https://raw.githubusercontent.com/skyzwgh/myclash/main/loon/duolingo-max.js", {${xp_boost}, ${multiplier}, ${unlock_all}, ${debug}}) with requires_body=true, timeout=20, tag="多邻国会员与经验"
+response if ${url} ~= /^https?:\/\/(?:ios-api-[a-z0-9-]+|api[0-9]+)\.duolingo\.c(?:n|om)\/.*\/live-ops-challenges/ then script("https://raw.githubusercontent.com/skyzwgh/myclash/main/loon/duolingo-timer.js", {${timer_switch}, ${timer_mins}, ${debug}}) with requires_body=true, timeout=20, tag="多邻国限时挑战时长"
+response if ${url} ~= /^https?:\/\/(?:ios-api-[a-z0-9-]+|api[0-9]+|stories)\.duolingo\.c(?:n|om)\/(?:.*\/sessions|api2\/stories)/ then script("https://raw.githubusercontent.com/skyzwgh/myclash/main/loon/duolingo-clear.js", {${instant_clear}, ${debug}}) with requires_body=true, timeout=20, tag="多邻国直接通关"
+
+[Rule]
+# 广告投放域,建连前断掉
+DOMAIN-SUFFIX,ads.duolingo.com,REJECT
+# 接口域必须直连
+DOMAIN-SUFFIX,api.duolingo.com,DIRECT
+DOMAIN-SUFFIX,api.duolingo.cn,DIRECT
+DOMAIN-SUFFIX,stories.duolingo.com,DIRECT
+DOMAIN-SUFFIX,stories.duolingo.cn,DIRECT
