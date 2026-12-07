@@ -1,7 +1,6 @@
 /**
  * Duolingo 限时挑战时长改写(Loon 插件版,署名 your98k)
  * Loon 适配:$argument 为对象时经 __loonArgStr 转 JSON 字符串,其余逻辑与上游一致。
- * 上游:TAKAGIVEGETA/MyScripts · lingoDuo/lingoDuo-time-modifier.js
  */
 (function () {
   function __loonArgStr(v) {

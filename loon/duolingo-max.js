@@ -2,11 +2,10 @@
  * Duolingo Max 解锁 · 会员与经验(Loon 插件版,署名 your98k)
  * Loon 适配:$argument 为对象时经 __loonArgStr 转 JSON 字符串,其余逻辑与上游一致。
  *
- * 上游:TAKAGIVEGETA/MyScripts · lingoDuo/lingoDuo-xaM-enhanced.js
  * 改动:
- *   1. $argument 在 Stash 里是字符串,统一按字符串解析(上游同时兼容对象);
+ *   1. $argument 在 Stash 里是字符串,统一按字符串解析(参数也可能直接是对象);
  *   2. 已存在 gold_subscription 时也刷新到期时间,避免旧记录过期后会员栏失效;
- *   3. /batch 响应里 responses[0] 带 etag 时上游直接放弃 —— 保留该判断,但改成
+ *   3. /batch 响应里 responses[0] 带 etag 时原实现直接放弃 —— 保留该判断,但改成
  *      「有 etag 且 body 缺失」才放弃,body 存在时照常改写;
  *   4. 改 body 后清理旧实体头(Content-Length / Content-Encoding / ETag)。
  */
@@ -56,7 +55,7 @@
       hit = { id: 'gold_subscription', purchaseDate: now - 172800, purchasePrice: 0, subscriptionInfo: {} };
       u.shopItems.push(hit);
     }
-    // 到期时间每次都往后推:上游只在缺记录时写,旧记录过期后会员会失效
+    // 到期时间每次都往后推:只在缺记录时写会让旧记录过期后会员失效
     hit.purchaseDate = now - 172800;
     hit.purchasePrice = 0;
     if (!hit.subscriptionInfo || typeof hit.subscriptionInfo !== 'object') hit.subscriptionInfo = {};
@@ -131,8 +130,8 @@
              (root.shopItems !== undefined || root.subscriberLevel !== undefined ||
               root.currentCourse !== undefined ||
               (root.id && root.trackingProperties))) {
-    // 比上游多认一个 currentCourse:只下发课程结构的响应里没有 shopItems,
-    // 上游会直接放行,导致「解锁所有关卡」在那类响应上永远不生效。
+    // 多认一个 currentCourse:只下发课程结构的响应里没有 shopItems,
+    // 不认这个字段就会直接放行,导致「解锁所有关卡」在那类响应上永远不生效。
     applyAll(root);
     changed = true;
   } else {

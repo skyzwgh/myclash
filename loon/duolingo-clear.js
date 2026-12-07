@@ -1,7 +1,6 @@
 /**
  * Duolingo 关卡直接通关(Loon 插件版,署名 your98k)
  * Loon 适配:$argument 为对象时经 __loonArgStr 转 JSON 字符串,其余逻辑与上游一致。
- * 上游:TAKAGIVEGETA/MyScripts · lingoDuo/lingoDuo-clear.js
  *
  * 清空挑战池即视为完成,但两类练习必须跳过:
  *   SIDE_QUEST_RAMP_UP_PRACTICE / MATCH_PRACTICE —— 清空后 App 会卡在加载。
