@@ -7,3 +7,55 @@
 # DOMAIN-SUFFIX,example.com
 # DOMAIN,sub.example.org
 # DOMAIN-KEYWORD,keyword
+
+# 2026-12-20 从 Loon 本地规则同步
+DOMAIN-SUFFIX,api.palera.in
+DOMAIN,piggo.me
+IP-CIDR,103.44.236.131/32,no-resolve
+DOMAIN-SUFFIX,apro.poloco.org
+DOMAIN-SUFFIX,acek-cdn.com
+DOMAIN,sextb.net
+DOMAIN-SUFFIX,13.yusen.cyou
+DOMAIN-KEYWORD,yusen
+DOMAIN-SUFFIX,yuetingba.cn
+DOMAIN-SUFFIX,k8v4dh4.app
+DOMAIN-SUFFIX,zzzb.tv
+DOMAIN-SUFFIX,zzzb93vip.app
+DOMAIN-SUFFIX,zzzb138vip.app
+DOMAIN-SUFFIX,9939.com
+DOMAIN-SUFFIX,9939zb4.app
+DOMAIN-SUFFIX,46e9nz.mfpt8g.com
+DOMAIN-SUFFIX,sorani-vids.xyz
+DOMAIN,hk2.dylan.xin
+DOMAIN,iptv.4666888.xyz
+DOMAIN-SUFFIX,yangshipin.cn
+DOMAIN,cctv.cn
+DOMAIN-SUFFIX,cctv.com
+DOMAIN,aaa.yusen6.ccwu.cc
+DOMAIN,rex.fwd.ccwu.cc
+DOMAIN,www.jrkan77.com
+DOMAIN-KEYWORD,pandalive
+DOMAIN,cdn.pandalive.co.kr
+DOMAIN-SUFFIX,emby.dnscf.dpdns.org
+DOMAIN-SUFFIX,15.204.105.50
+DOMAIN,15.204.105.50
+DOMAIN,d34vyrelvmcjzt.cloudfront.net
+DOMAIN-SUFFIX,zwgh.myds.me
+DOMAIN-SUFFIX,last.fm
+DOMAIN,store.epicgames.com
+DOMAIN-SUFFIX,assrt.net
+DOMAIN,play.sportsteam368.com
+DOMAIN-SUFFIX,audiences.me
+DOMAIN-SUFFIX,open.cd
+DOMAIN,bakamh.com
+DOMAIN,www.open.cd
+DOMAIN-SUFFIX,emby.kongcheng666.dpdns.org
+DOMAIN-SUFFIX,zn.al
+DOMAIN,music.makifx.com
+DOMAIN-SUFFIX,sunnypt.top
+DOMAIN,console.hetzner.cloud
+DOMAIN,tanhuatv.site
+DOMAIN,my.account.sony.com
+DOMAIN,id.sonyentertainmentnetwork.com
+DOMAIN,hdbits.org
+DOMAIN,pt.keepfrds.com
